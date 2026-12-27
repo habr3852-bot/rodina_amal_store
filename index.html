@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>رودينا أمل | Rodina Amal - كولكشن 2026</title>
+    <link href="https://googleapis.com" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #1a1a1a;
+            --gold: #c5a059;
+            --bg: #faf9f6;
+            --white: #ffffff;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', sans-serif; }
+        body { background-color: var(--bg); color: var(--primary); }
+        
+        header {
+            background: var(--white); padding: 15px 5%;
+            display: flex; justify-content: space-between; align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05); position: sticky; top: 0; z-index: 100;
+        }
+        .logo { font-size: 24px; font-weight: 700; color: var(--primary); }
+        .logo span { color: var(--gold); }
+        .cart-btn {
+            background: var(--primary); color: var(--white); border: none;
+            padding: 8px 18px; border-radius: 25px; cursor: pointer; font-weight: 600;
+        }
+        .cart-btn:hover { background: var(--gold); }
+
+        .hero {
+            background: linear-gradient(rgba(0,0,0,0.55), rgba(0,0,0,0.55)), url('dress1.jpg') center/cover;
+            height: 55vh; display: flex; flex-direction: column;
+            justify-content: center; align-items: center; text-align: center;
+            color: var(--white); padding: 20px; background-color: #2c2c2c;
+        }
+        .hero h1 { font-size: 36px; margin-bottom: 10px; }
+        .hero p { font-size: 17px; margin-bottom: 20px; max-width: 600px; }
+        .btn-gold {
+            background: var(--gold); color: var(--white); padding: 12px 30px;
+            text-decoration: none; border-radius: 5px; font-weight: 700;
+        }
+
+        .container { max-width: 1200px; margin: 40px auto; padding: 0 20px; }
+        .section-title { text-align: center; font-size: 26px; margin-bottom: 35px; }
+        .section-title::after {
+            content: ''; width: 60px; height: 3px; background: var(--gold);
+            display: block; margin: 10px auto 0;
+        }
+        .products-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 25px;
+        }
+        .product-card {
+            background: var(--white); border-radius: 10px; overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05); transition: 0.3s;
+        }
+        .product-card:hover { transform: translateY(-5px); }
+        .product-img { width: 100%; height: 330px; object-fit: cover; background: #eee; }
+        .product-info { padding: 18px; text-align: center; }
+        .product-title { font-size: 17px; font-weight: 700; margin-bottom: 6px; }
+        .product-price { color: var(--gold); font-size: 18px; font-weight: 700; margin-bottom: 12px; }
+        .add-btn {
+            width: 100%; padding: 10px; background: var(--primary); color: var(--white);
+            border: none; border-radius: 5px; cursor: pointer; font-weight: 600;
+        }
+        .add-btn:hover { background: var(--gold); }
+
+        .modal {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.65); justify-content: center; align-items: center; z-index: 200;
+        }
+        .modal-content {
+            background: var(--white); padding: 25px; border-radius: 10px;
+            width: 92%; max-width: 520px; max-height: 92vh; overflow-y: auto;
+        }
+        .close-btn { float: left; font-size: 26px; cursor: pointer; line-height: 1; }
+        .cart-item { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #eee; font-size: 14px; }
+        label { display: block; font-size: 13px; font-weight: 600; margin-top: 8px; color: #333; }
+        input, select {
+            width: 100%; padding: 9px; margin: 4px 0 10px;
+            border: 1px solid #ccc; border-radius: 5px; font-size: 14px;
+        }
+        .summary-box {
+            background: #f9f6f0; padding: 12px; border-radius: 6px;
+            margin: 12px 0; border: 1px solid #e6dec8; font-size: 14px;
+        }
+        .ccp-info {
+            display: none; background: #eef6ff; border: 1px solid #b8daff;
+            padding: 10px; border-radius: 5px; font-size: 13px; margin-bottom: 10px; color: #004085;
+        }
+        footer { background: var(--primary); color: var(--white); text-align: center; padding: 20px; margin-top: 50px; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo">رودينا <span>أمل</span></div>
+        <button class="cart-btn" onclick="openCart()">السلة (<span id="cart-count">0</span>)</button>
+    </header>
+
+    <section class="hero">
+        <h1>كولكشن رودينا أمل الحصري</h1>
+        <p>تشكيلة راقية تجمع بين الأصالة والأناقة العصرية بتصاميم مميزة.</p>
+        <a href="#products" class="btn-gold">اكتشفي الكولكشن</a>
+    </section>
+
+    <div class="container" id="products">
+        <h2 class="section-title">التشكيلة المتوفرة</h2>
+        <div class="products-grid" id="product-list"></div>
+    </div>
+
+    <div class="modal" id="cart-modal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeCart()">&times;</span>
+            <h3 style="margin-bottom: 12px;">إتمام الطلب</h3>
+            <div id="cart-items"></div>
+            
+            <form onsubmit="submitOrder(event)">
+                <label>الاسم واللقب *</label>
+                <input type="text" id="cust-name" placeholder="أدخلي اسمك الكامل" required>
+
+                <label>رقم الهاتف الأساسي *</label>
+                <input type="tel" id="cust-phone1" placeholder="05 / 06 / 07 ..." required>
+
+                <label>رقم هاتف احتياطي (ثاني) *</label>
+                <input type="tel" id="cust-phone2" placeholder="رقم هاتف إضافي للتأكيد" required>
+
+                <label>الولاية *</label>
+                <select id="wilaya-select" onchange="calculateTotal()" required>
+                    <option value="">-- اختاري الولاية --</option>
+                </select>
+
+                <label>نوع التوصيل (DHD Livraison) *</label>
+                <select id="delivery-type" onchange="calculateTotal()" required>
+                    <option value="domicile">توصيل للمنزل (À domicile)</option>
+                    <option value="desk">استلام من المكتب (Stop Desk)</option>
+                </select>
+
+                <label>البلدية والعنوان الدقيق *</label>
+                <input type="text" id="cust-address" placeholder="اسم البلدية والحي" required>
+
+                <label>طريقة الدفع *</label>
+                <select id="payment-method" onchange="togglePaymentInfo()" required>
+                    <option value="cod">الدفع عند الاستلام (يد بيد)</option>
+                    <option value="ccp">الدفع عبر CCP أو تطبيق بريدي موب (BaridiMob)</option>
+                </select>
+
+                <div class="ccp-info" id="ccp-details">
+                    <strong>معلومات الدفع المسبق:</strong><br>
+                    يرجى تحويل المبلغ الإجمالي إلى الحساب التالي وإرسال وصل الدفع عبر واتساب لتأكيد الشحن:<br>
+                    • <strong>RIP (بريدي موب):</strong> 00799999000000000000<br>
+                    • <strong>CCP:</strong> 00000000 المفتاح 00 (باسم: رودينا أمل)
+                </div>
+
+                <div class="summary-box">
+                    <div>سعر المنتجات: <strong><span id="sub-total">0</span> دج</strong></div>
+                    <div>سعر التوصيل: <strong><span id="shipping-cost">0</span> دج</strong></div>
+                    <hr style="margin: 6px 0; border-top: 1px solid #ddd;">
+                    <div style="font-size: 16px; color: var(--primary);">المجموع الإجمالي: <strong><span id="grand-total">0</span> دج</strong></div>
+                </div>
+
+                <button type="submit" class="add-btn" style="background: var(--gold); font-size: 16px;">تأكيد الطلب الآن</button>
+            </form>
+        </div>
+    </div>
+
+    <footer>
+        <p>جميع الحقوق محفوظة &copy; 2026 ماركة رودينا أمل - Rodina Amal</p>
+    </footer>
+
+    <script>
+        // 1. قائمة الكولكشن (قومي بتسمية الصور في GitHub بنفس الأسماء أدناه)
+        const products = [
+            { id: 1, name: "فستان سهرة أخضر ملكي مطرز", price: 8500, img: "dress1.jpg" },
+            { id: 2, name: "طقم تنورة وبلوزة وردي مغبر (Dusty Rose)", price: 8000, img: "set-pink.jpg" },
+            { id: 3, name: "طقم تنورة وبلوزة أحمر داكن (Biking Red)", price: 8000, img: "set-red.jpg" },
+            { id: 4, name: "طقم شتوي كلاسيكي أبيض وعنابي", price: 9500, img: "winter-white.jpg" },
+            { id: 5, name: "معطف طويل عنابي ملكي بأزرار", price: 8900, img: "coat-burgundy.jpg" },
+            { id: 6, name: "جاكيت جوخ مبطن مزهر بحزام", price: 6800, img: "jacket-floral.jpg" },
+            { id: 7, name: "فستان مع جاكيت بيج وكاروهات", price: 7500, img: "dress-beige.jpg" }
+        ];
+
+        // 2. جدول أسعار توصيل DHD للـ 58 ولاية (الاسم، المنزل، المكتب)
+        const dhdRates = [
+            { code: 1, name: "01 - أدرار (Adrar)", dom: 1100, desk: 500 },
+            { code: 2, name: "02 - الشلف (Chlef)", dom: 600, desk: 400 },
+            { code: 3, name: "03 - الأغواط (Laghouat)", dom: 900, desk: 500 },
+            { code: 4, name: "04 - أم البواقي (Oum El Bouaghi)", dom: 800, desk: 400 },
+            { code: 5, name: "05 - باتنة (Batna)", dom: 800, desk: 400 },
+            { code: 6, name: "06 - بجاية (Béjaïa)", dom: 700, desk: 400 },
+            { code: 7, name: "07 - بسكرة (Biskra)", dom: 900, desk: 500 },
+            { code: 8, name: "08 - بشار (Béchar)", dom: 1000, desk: 600 },
+            { code: 9, name: "09 - البليدة (Blida)", dom: 600, desk: 400 },
+            { code: 10, name: "10 - البويرة (Bouira)", dom: 700, desk: 400 },
+            { code: 11, name: "11 - تمنراست (Tamanrasset)", dom: 1100, desk: 600 }
